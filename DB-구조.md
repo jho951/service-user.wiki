@@ -78,10 +78,89 @@ CREATE TABLE users (
     id CHAR(36) NOT NULL,
     email VARCHAR(191) NOT NULL,
     role VARCHAR(20) NOT NULL,
-    status VARCHAR(1) NOT NULL,
+    status CHAR(1) NOT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT uk_users_email UNIQUE (email)
 );
 ```
+
+
+## `user_social_accounts` 테이블
+### 역할
+사용자의 소셜 로그인 연동 정보 저장
+
+### 구조
+| 컬럼명 | 타입 예시 | NULL | 제약 조건 | 설명 |
+| --- | --- | --- | --- | --- |
+| `id` | `CHAR(36)` | `NOT NULL` | PK | 소셜 연동 UUID 식별자 |
+| `social_type` | `CHAR(3)` | `NOT NULL` |  | 소셜 제공자 [enum](https://github.com/jho951/User-server/blob/main/app/src/main/java/com/app/constant/UserSocialType.java) |
+| `provider_id` | `VARCHAR(150)` | `NOT NULL` |  | 소셜 제공자 사용자 식별값 |
+| `user_id` | `CHAR(36)` | `NOT NULL` | FK | 연결된 사용자 ID |
+| `created_at` | `DATETIME` | `NOT NULL` |  | 생성 시각 |
+| `updated_at` | `DATETIME` | `NOT NULL` |  | 수정 시각 |
+
+### [`social_type`](/Users/jhons/Downloads/BE/User-server/app/src/main/java/com/api/user/constant/UserSocialType.java)
+- DB에는 enum name 기준으로 저장하여 `GOOGLE`, `KAKAO`, `GITHUB` 같은 형태로 저장됩니다.
+
+**종류**
+- `DEFAULT`: 일반 가입 또는 기본 계정
+- `GOOGLE`: 구글 로그인
+- `KAKAO`: 카카오 로그인
+- `GITHUB`: 깃허브 로그인
+
+### [`Entity`](/Users/jhons/Downloads/BE/User-server/app/src/main/java/com/api/user/entity/UserSocial.java) 맵핑
+
+**`socialType`**
+- `@Enumerated(EnumType.STRING)`
+- `@Column(name = "social_type", nullable = false, length = 30)`
+
+**`providerId`**
+- `@Column(name = "provider_id", nullable = false, length = 150)`
+
+**`user`**
+- `@ManyToOne(fetch = FetchType.LAZY, optional = false)`
+- `@JoinColumn(name = "user_id", nullable = false)`
+
+### 제약 조건
+
+**Unique Constraint**
+- `uk_user_social_provider_key (social_type, provider_id)`
+- 같은 소셜 제공자에서 같은 `provider_id`는 한 번만 연결될 수 있습니다.
+
+**Foreign Key**
+- `user_social_accounts.user_id -> users.id`
+- 한 소셜 계정 연동 정보는 반드시 하나의 사용자에 속합니다.
+
+### [`BaseEntity`](/Users/jhons/Downloads/BE/User-server/domain/src/main/java/com/core/entity/BaseEntity.java)에서 상속
+
+**`id`**
+- `@GeneratedValue(strategy = GenerationType.UUID)`
+- `UUID` 타입 기본키
+
+**`createdAt`**
+- `@CreatedDate`
+- `nullable = false`
+- `updatable = false`
+
+**`updatedAt`**
+- `@LastModifiedDate`
+- `nullable = false`
+
+### DDL
+
+```sql
+CREATE TABLE user_social_accounts (
+    id CHAR(36) NOT NULL,
+    social_type CHAR(3) NOT NULL,
+    provider_id VARCHAR(150) NOT NULL,
+    user_id CHAR(36) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_user_social_provider_key UNIQUE (social_type, provider_id),
+    CONSTRAINT fk_user_social_accounts_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
