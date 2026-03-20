@@ -6,3 +6,6 @@
 - Spring Data JPA, Spring Security, Validation
 - H2 (dev)
 - Gradle 9.x
+
+## 전제 조건
+- JDK 17
