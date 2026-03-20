@@ -1,7 +1,4 @@
-## 개요
-
-### 테이블 명
-`users`
+## `users` 테이블
 ### 역할
 사용자(user) 도메인의 기준 정보 저장
 
@@ -15,3 +12,76 @@
 | `status` | `VARCHAR(30)` | `NOT NULL` |  | 사용자 상태 [enum](https://github.com/jho951/User-server/blob/main/api/src/main/java/com/api/user/constant/UserStatus.java) |
 | `created_at` | `DATETIME` | `NOT NULL` |  | 생성 시각 |
 | `updated_at` | `DATETIME` | `NOT NULL` |  | 수정 시각 |
+
+
+### [`role`](https://github.com/jho951/User-server/blob/main/core/src/main/java/com/core/constant/UserRole.java)
+- `authority` 문자열은 내부 권한 체크용으로 애플리케이션 내부에서 사용됩니다.
+- DB에는 enum name 기준으로 저장하여 `ADMIN` 같은 형태로 저장됩니다.
+
+**종류**
+- `SUPER_ADMIN`: 시스템 전체 관리자. 모든 유저 관리, 결제 수단 관리, 시스템 설정
+- `ADMIN`: 워크스페이스(조직) 관리자. 멤버 초대/강퇴, 워크스페이스 설정 변경
+- `USER`: 일반 사용자. 개인 페이지 생성 및 협업 참여
+- `GUEST`: 외부 협업자. 초대받은 특정 페이지에만 접근 가능
+
+### [`status`](https://github.com/jho951/User-server/blob/main/api/src/main/java/com/api/user/constant/UserStatus.java) 
+
+- `ACTIVE` 같은 enum 이름은 API와 애플리케이션 내부에서 사용됩니다.
+- DB에는 [`converter`](https://github.com/jho951/User-server/blob/main/api/src/main/java/com/api/user/converter/UserStatusConverter.java)를 통해 `A`, `P`, `S`, `D` 코드만 저장된다.
+
+**종류**
+- `ACTIVE`: 정상. DB 저장 코드(`A`)
+- `PENDING`: 승인대기. DB 저장 코드(`A`)
+- `SUSPENDED`정지. DB 저장 코드(`S`)
+- `DELETED`탈퇴. DB 저장 코드(`D`)
+
+**참고**
+ - [`role`](https://github.com/jho951/User-server/blob/main/core/src/main/java/com/core/constant/UserRole.java)은 조회/운영 시 사람이 직접 읽는 일이 많아서, SUPER_ADMIN, ADMIN, USER, GUEST처럼 저장하는 쪽이 유지보수도 쉽습니다.
+
+### [`Entity`](https://github.com/jho951/User-server/blob/main/app/src/main/java/com/app/user/entity/User.java)맵핑
+
+**`email`**
+  - `nullable = false`
+  - `unique = true`
+  - `length = 191`
+
+**`role`**
+  - `@Enumerated(EnumType.STRING)`
+  - `nullable = false`
+  - `length = 20`
+
+**`status`**
+  - `@Convert(UserStatusConverter.class)`
+  - `nullable = false`
+  - `length = 1`
+
+
+### [`BaseEntity`](https://github.com/jho951/User-server/blob/main/domain/src/main/java/com/domain/entity/BaseEntity.java)에서 상속
+
+**`id`**
+  - `@GeneratedValue(strategy = GenerationType.UUID)`
+  - `UUID` 타입 기본키
+
+**`createdAt`**
+  - `@CreatedDate`
+  - `nullable = false`
+  - `updatable = false`
+
+**`updatedAt`**
+  - `@LastModifiedDate`
+  - `nullable = false`
+
+### DDL
+
+```sql
+CREATE TABLE users (
+    id CHAR(36) NOT NULL,
+    email VARCHAR(191) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    status VARCHAR(1) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_users_email UNIQUE (email)
+);
+```
