@@ -132,7 +132,7 @@ CREATE TABLE users (
 
 **Unique Constraint**
 - `uk_user_social_provider_key (social_type, provider_id)`
-- 같은 소셜 제공자에서 같은 `provider_id`는 한 번만 연결될 수 있습니다.
+- 같은 소셜 제공자 안에서 같은 외부 계정은 한 번만 연결돼야 하기 때문에 복합 유니크 제약 조건을 갖습니다.
 
 **Foreign Key**
 - `user_social_accounts.user_id -> users.id`
