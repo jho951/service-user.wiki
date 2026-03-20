@@ -1,5 +1,3 @@
-# API
-
 ## Public API
 
 공개 API는 `features.public-user-api.enabled=true` 일 때만 노출됩니다.
@@ -18,7 +16,7 @@
 |---|---|---|---|
 | `POST` | `/internal/users` | 내부 사용자 생성 | 내부 서비스 JWT 필요 |
 | `POST` | `/internal/users/social` | 사용자 소셜 계정 연동 정보 생성 | 내부 서비스 JWT 필요 |
-| `PATCH` | `/internal/users/{userId}/status` | 사용자 상태 변경 | 내부 서비스 JWT 필요 |
+| `PUT` | `/internal/users/{userId}/status` | 사용자 상태 변경 | 내부 서비스 JWT 필요 |
 | `GET` | `/internal/users/{userId}` | 사용자 ID로 조회 | 내부 서비스 JWT 필요 |
 | `GET` | `/internal/users/by-email?email=...` | 이메일로 사용자 조회 | 내부 서비스 JWT 필요 |
 | `GET` | `/internal/users/by-social?socialType=...&providerId=...` | 소셜 계정 정보로 사용자 조회 | 내부 서비스 JWT 필요 |
