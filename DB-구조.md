@@ -130,9 +130,9 @@ CREATE TABLE users (
 
 ### 제약 조건
 
-**Unique Constraint**
-- `uk_user_social_provider_key (social_type, provider_id)`
-- 같은 소셜 제공자 안에서 같은 외부 계정은 한 번만 연결돼야 하기 때문에 복합 유니크 제약 조건을 갖습니다.
+**`uk_user_social_provider_key (social_type, provider_id)`**
+- 복합 유니크 제약 조건을 통해 같은 소셜 제공자 안에서 같은 외부 계정은 한 번만 연결하게 합니다.
+- 사용자 A가 Google 로그인으로 가입 후 나중에 사용자 B가 또 같은 Google 계정으로 가입 또는 연동 시도할 때 복합 유니크가 아니면 하나의 계정이 내부 사용자 2명에 연결된 상태가 될 수 있습니다.
 
 **Foreign Key**
 - `user_social_accounts.user_id -> users.id`
