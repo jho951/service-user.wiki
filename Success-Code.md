@@ -8,6 +8,7 @@
 ### 필드
 
 - `httpStatus`: HTTP 상태 코드
+- `success`: 항상 `true`
 - `code`: user-service 비즈니스 성공 코드
 - `message`: 사용자/클라이언트가 해석할 수 있는 메시지
 
